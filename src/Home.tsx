@@ -34,6 +34,14 @@ export default function Home() {
       <h1 className="home-greeting">
         {t('helloName').replace('{name}', user?.profile.full_name?.split(' ')[0] || t('partner'))}
       </h1>
+      <section className="signature-hero" aria-labelledby="signature-hero-title">
+        <span className="signature-hero-kicker"><ShieldCheck size={17} aria-hidden="true" /> HAMIYA</span>
+        <h2 id="signature-hero-title">{t('exploreGroup')}</h2>
+        <p>{t('businessHomeText')}</p>
+        <button className="button secondary" onClick={() => navigate('catalog')}>
+          {t('browseProducts')} <ArrowRight size={18} aria-hidden="true" />
+        </button>
+      </section>
       <form className="home-search" role="search" onSubmit={submitSearch}>
         <label className="search-field">
           <Search size={20} aria-hidden="true" />
