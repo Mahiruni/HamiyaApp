@@ -85,7 +85,7 @@ export function ProductCard({
             </small>
           </div>
           <span className="product-arrow" aria-hidden="true">
-            {product.category === 'food' ? <Plus size={20} /> : <ArrowRight size={18} />}
+            {product.category === 'food' ? <Plus size={20} strokeWidth={1.8} /> : <ArrowRight size={18} strokeWidth={1.8} />}
           </span>
         </div>
         {product.category === 'food' && (
@@ -323,7 +323,7 @@ export function Empty({
   return (
     <div className="empty">
       <span className="empty-icon">
-        <Icon size={30} strokeWidth={1.4} />
+        <Icon size={30} strokeWidth={1.7} aria-hidden="true" />
       </span>
       <h3>{title}</h3>
       {text && <p>{text}</p>}
@@ -346,7 +346,7 @@ export function ProductArt({ product }: { product: Product }) {
     mango: Leaf,
   };
   const Icon = icons[product.id] || categoryIcons[product.category];
-  const { t } = useApp();
+  const { t, language } = useApp();
   const [failedImage, setFailedImage] = useState('');
   return (
     <div className={'product-art ' + product.category + ' flavor-' + product.id}>
@@ -354,7 +354,7 @@ export function ProductArt({ product }: { product: Product }) {
         <img
           src={product.image_url}
           onError={() => setFailedImage(product.image_url!)}
-          alt={product.name}
+          alt={product.translations[language]?.name || product.name}
           loading="lazy"
           decoding="async"
           width="400"
