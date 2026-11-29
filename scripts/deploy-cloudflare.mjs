@@ -40,6 +40,12 @@ function walk(dir) {
 }
 walk('dist');
 if (!manifest['/index.html'] || !manifest['/app.html']) throw new Error('Both web entrypoints are required');
+const commit = process.env.GITHUB_SHA;
+if (!/^[a-f0-9]{40}$/.test(commit || '')) throw new Error('Missing full deployment commit');
+for (const [file, marker] of [['index.html','marketing-root'],['app.html','hamiya-startup']]) {
+  const html = readFileSync('dist/'+file,'utf8');
+  if (!html.includes(commit) || !html.includes(marker)) throw new Error('Local built HTML verification failed: '+file);
+}
 const session = await api('/workers/scripts/'+worker+'/assets-upload-session','POST',JSON.stringify({manifest}),token,'application/json');
 let completion = session.buckets.length === 0 ? session.jwt : undefined;
 for (const bucket of session.buckets) {
@@ -57,15 +63,30 @@ const form = new FormData();
 form.append('metadata',new Blob([JSON.stringify({
   main_module:'worker.mjs', compatibility_date:'2026-11-29',
   bindings:[{name:'ASSETS',type:'assets'},{name:'RELEASES',type:'r2_bucket',bucket_name:'hamiya-releases'}],
-  assets:{jwt:completion,config:{html_handling:'none',not_found_handling:'none',run_worker_first:true}},
+  assets:{jwt:completion,config:{html_handling:'auto-trailing-slash',not_found_handling:'none',run_worker_first:['/updates/*','/api/*']}},
   keep_bindings:['secret_text']
 })],{type:'application/json'}));
 form.append('worker.mjs',new Blob([readFileSync('cloudflare/worker.mjs')],{type:'application/javascript+module'}),'worker.mjs');
 await api('/workers/scripts/'+worker,'PUT',form);
 console.log('Hamiya Worker assets uploaded; verifying web entrypoints');
-for (const path of ['/','/app']) {
-  const response = await fetch(origin+path+'?build='+process.env.GITHUB_SHA,{cache:'no-store',signal:AbortSignal.timeout(20000)});
-  const html = await response.text();
-  if (!response.ok || !html.includes(process.env.GITHUB_SHA)) throw new Error('Deployed entrypoint failed verification: '+path);
+for (const [path, marker] of [['/','marketing-root'],['/app','hamiya-startup']]) {
+  let verified = false;
+  for (let attempt = 1; attempt <= 12; attempt++) {
+    try {
+      const response = await fetch(origin+path+'?build='+commit+'&attempt='+attempt,{
+        cache:'no-store',redirect:'follow',headers:{'Cache-Control':'no-cache','Accept':'text/html'},signal:AbortSignal.timeout(15000)
+      });
+      const html = await response.text();
+      const hasCommit = html.includes(commit);
+      const hasMarker = html.includes(marker);
+      const sameOrigin = new URL(response.url).origin === origin;
+      console.log('Verification '+path+' attempt '+attempt+': HTTP '+response.status+', URL '+response.url+', content-type '+response.headers.get('content-type')+', bytes '+Buffer.byteLength(html)+', commit '+hasCommit+', expected shell '+hasMarker);
+      if (response.ok && sameOrigin && hasCommit && hasMarker) { verified = true; break; }
+    } catch (error) {
+      console.log('Verification '+path+' attempt '+attempt+': '+error.name+' '+error.message);
+    }
+    if (attempt < 12) await new Promise(resolve => setTimeout(resolve,5000));
+  }
+  if (!verified) throw new Error('Deployed entrypoint failed verification: '+path);
 }
 console.log('Cloudflare website verified at '+origin);
