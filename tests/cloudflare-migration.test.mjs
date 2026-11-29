@@ -24,5 +24,5 @@ test('release metadata is never cached and missing bundles fail closed', async (
 test('app route preserves distinct marketing and application entries', async () => {
   const env = { ASSETS: { fetch: async request => new Response(new URL(request.url).pathname) } };
   assert.equal(await (await worker.fetch(new Request('https://hamiya.example.com/app'), env)).text(), '/app.html');
-  assert.equal(await (await worker.fetch(new Request('https://hamiya.example.com/'), env)).text(), '/');
+  assert.equal(await (await worker.fetch(new Request('https://hamiya.example.com/'), env)).text(), '/index.html');
 });
