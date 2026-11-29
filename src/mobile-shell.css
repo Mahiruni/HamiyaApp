@@ -849,3 +849,49 @@ body:has(.startup-splash)::before { background: #fff; }
   .hamiya-auth-entry .auth-options { flex-wrap: wrap; }
   .hamiya-auth-entry .auth-heading h1 { font-size: 23px !important; }
 }
+
+
+/* Signature 4.0 — shared visual foundation; preserve native inset ownership. */
+:root {
+ --brand:#153e35; --ink:#203c35; --muted:#526b63; --border:#dce7e0;
+ --surface:#edf4ef; --page:#f7faf7; --brand-mid:#387361; --brand-light:#b8d3c5;
+ --signature-shadow:0 8px 28px rgb(21 62 53 / 7%);
+ font-family: 'Plus Jakarta Sans', Inter, 'Noto Sans Ethiopic', system-ui, sans-serif;
+}
+body { background:var(--page); color:var(--ink); }
+.page-heading h1,.home-greeting,.admin-welcome h1 {font-size:clamp(26px,4vw,36px);font-weight:750;line-height:1.2;}
+.store-section-heading h2,.panel h2 {font-weight:720;letter-spacing:-.025em;}
+.panel,.account-summary,.order-card,.metric,.orders-overview-card,.latest-order,.verification-link {
+ border-color:var(--border);border-radius:20px;box-shadow:var(--signature-shadow);
+}
+.button.primary,.hamiya-elegant-catalog .product-arrow,.hamiya-elegant-catalog .category-tabs button.active,.search-submit {
+ background:#153e35;color:#fff;border-color:#153e35;
+}
+.button {font-weight:650; border-radius:14px;min-height:44px;}
+.button.secondary {border-color:var(--border);color:var(--brand);}
+.nav-link.active,.mobile-nav button.active {color:var(--brand);background:#e4f1e9;}
+.app.compact-app-shell .topbar .icon-button,.app.compact-app-shell .topbar-language {
+ background:#fff;color:var(--brand);border-color:var(--border);box-shadow:0 4px 16px #153e3510;
+}
+.app.compact-app-shell .mobile-nav {border-color:var(--border);box-shadow:0 -3px 24px #153e3510;}
+.hamiya-elegant-catalog {--catalog-navy:var(--brand);}
+.hamiya-elegant-catalog .product-card,.home-product-grid .product-card {border-color:var(--border);border-radius:20px;box-shadow:var(--signature-shadow);}
+.hamiya-elegant-catalog .product-card h3,.hamiya-elegant-catalog .product-price-row .money,.product-price-row .money {color:var(--brand);font-variant-numeric:tabular-nums;}
+.product-card h3 {overflow-wrap:anywhere;line-height:1.35;}
+.hamiya-elegant-catalog .product-minimum,.hamiya-elegant-catalog .product-variant {font-size:12px;line-height:1.45;}
+.division-card {border-radius:22px;overflow:hidden;}
+.dialog {border-color:var(--border);box-shadow:0 20px 70px #153e3526;}
+.dialog-head h2 {font-weight:750;}
+.auth-field-control,.field input:not([type=checkbox]):not([type=radio]),.field textarea,.field select {border-color:var(--border);border-radius:12px;}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible {outline:2px solid #387361;outline-offset:3px;}
+.empty-icon,.round-icon,.latest-order-icon {background:#e4f1e9;color:var(--brand);}
+.signature-hero {position:relative;isolation:isolate;overflow:hidden;display:grid;gap:12px;padding:clamp(22px,5vw,40px);border-radius:24px;background:linear-gradient(125deg,#123c33,#205b49);color:#fff;box-shadow:var(--signature-shadow);}
+.signature-hero::after {content:'';position:absolute;z-index:-1;right:-55px;bottom:-90px;width:240px;height:240px;border:36px solid #ffffff12;border-radius:50%;pointer-events:none;}
+.signature-hero h2 {font-size:clamp(25px,5vw,38px);line-height:1.18;font-weight:750;max-width:22ch;}
+.signature-hero p {color:#d8e9df;max-width:48ch;}
+.signature-hero .button {justify-self:start;background:#fff;color:#153e35;border:0;}
+.signature-hero-kicker {display:flex;align-items:center;gap:8px;color:#d8e9df;font-weight:650;font-size:12px;letter-spacing:.04em;}
+@media (prefers-reduced-motion:no-preference) {
+ .button,.icon-button,.nav-link,.mobile-nav button,.division-card,.product-card {transition:background-color 180ms ease,color 180ms ease,box-shadow 220ms ease,transform 180ms ease;}
+ .button:active:enabled,.division-card:active,.product-card:active {transform:scale(.985);}
+}
