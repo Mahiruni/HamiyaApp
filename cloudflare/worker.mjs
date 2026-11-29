@@ -31,6 +31,10 @@ export default {
       return new Response(request.method === 'HEAD' ? null : object.body, { headers });
     }
     if (path.startsWith('/updates/') || path.startsWith('/api/')) return new Response(null, { status: 404 });
+    if (path === '/') {
+      url.pathname = '/index.html';
+      return env.ASSETS.fetch(new Request(url, request));
+    }
     if (path === '/app' || path === '/app/') {
       url.pathname = '/app.html';
       return env.ASSETS.fetch(new Request(url, request));
