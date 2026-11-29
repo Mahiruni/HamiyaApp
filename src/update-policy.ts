@@ -1,4 +1,14 @@
-export const updateOrigin = 'https://hamiyainvestmentgroup.vercel.app';
+export const legacyUpdateOrigin = 'https://hamiyainvestmentgroup.vercel.app';
+export function resolveUpdateOrigin(value?: string) {
+  if (!value) return legacyUpdateOrigin;
+  const url = new URL(value);
+  if (url.protocol !== 'https:' || url.username || url.password || url.port ||
+      url.pathname !== '/' || url.search || url.hash)
+    throw new Error('Invalid Hamiya update origin');
+  return url.origin;
+}
+// The origin is pinned at build time, never supplied by a downloaded manifest.
+export const updateOrigin = resolveUpdateOrigin(import.meta.env?.VITE_HAMIYA_UPDATE_ORIGIN);
 export const apkDownloadUrl = updateOrigin + '/api/android';
 export const updateAppId = 'com.hamiyainvestmentgroup.customer';
 export interface AppRelease {
