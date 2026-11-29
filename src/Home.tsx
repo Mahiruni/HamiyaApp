@@ -10,6 +10,7 @@ import './storefront.css';
 const ProductDetails = lazy(() =>
   import('./Commerce').then((module) => ({ default: module.ProductDetails })),
 );
+const divisionEmoji = { food: "🌾", coffee: "☕", vehicles: "🚘" };
 const divisionKeys = {
   food: 'divisionFood',
   coffee: 'divisionCoffee',
@@ -86,7 +87,7 @@ export default function Home() {
                 fetchPriority={category === 'food' ? 'high' : 'auto'}
               />
               <span className="division-copy">
-                <strong>{t(divisionKeys[category])}</strong>
+                <strong><span aria-hidden="true" className="division-emoji">{divisionEmoji[category]}</span>{t(divisionKeys[category])}</strong>
                 <small>{t(divisionKeys[category] + 'Text')}</small>
               </span>
               <span className="division-arrow" aria-hidden="true">
