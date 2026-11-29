@@ -1,0 +1,54 @@
+name: Hamiya Cloudflare deploy
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'cloudflare/**'
+      - 'scripts/**'
+      - 'tests/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - 'vite.config.ts'
+      - 'app.html'
+      - 'index.html'
+      - '.github/workflows/cloudflare-deploy.yml'
+permissions:
+  contents: read
+concurrency:
+  group: hamiya-cloudflare-production
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:browser
+      - name: Build Cloudflare application
+        env:
+          VITE_HAMIYA_UPDATE_ORIGIN: https://hamiya-customer.yenedeen.workers.dev
+          VITE_HAMIYA_UPDATE_PUBLIC_KEY: ${{ secrets.VITE_HAMIYA_UPDATE_PUBLIC_KEY }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: pnpm build
+      - name: Deploy verified application assets
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/deploy-cloudflare.mjs
+      - name: Release channel status
+        run: echo "Website deployment only. Signed native releases require the existing signing key, verified R2 upload and legacy transition."
