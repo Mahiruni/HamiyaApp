@@ -51,7 +51,7 @@ test('a live bundle confirms native readiness only after the sign-in chunk rende
     await page.evaluate(() => (window as unknown as { nativeCalls: string[] }).nativeCalls),
   ).not.toContain('CapacitorUpdater.notifyAppReady');
   release();
-  await expect(page.locator('.account-auth')).toBeVisible();
+  await expect(page.locator('.hamiya-welcome')).toBeVisible();
   await expect
     .poll(() => page.evaluate(() => (window as unknown as { nativeCalls: string[] }).nativeCalls))
     .toContain('CapacitorUpdater.notifyAppReady');
@@ -80,7 +80,7 @@ test('a stalled sign-in screen offers recovery while preserving the branded star
   await expect(page.locator('.startup-progress')).toHaveCount(0);
   await expect(page.locator('.startup-recovery button')).toBeEnabled();
   release();
-  await expect(page.locator('.account-auth')).toBeVisible();
+  await expect(page.locator('.hamiya-welcome')).toBeVisible();
 });
 
 test('a stalled customer screen offers retry with the dock still accessible', async ({ page }) => {
@@ -207,7 +207,7 @@ test('cart follows the selected language and signing out clears the previous cus
   await page.locator('.topbar select').selectOption('en');
   await page.locator('.mobile-nav button').last().click();
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
-  await expect(page.locator('.account-auth')).toBeVisible();
+  await expect(page.locator('.hamiya-welcome')).toBeVisible();
   expect(
     await page.evaluate(() => JSON.parse(localStorage.getItem('hamiya-cart-v1') || '[]')),
   ).toEqual([]);
@@ -231,7 +231,7 @@ test('the status-area surface follows real insets without adding clearance twice
   await page.mouse.wheel(0, 650);
   expect(
     await page.evaluate(() => getComputedStyle(document.body, '::before').backgroundColor),
-  ).toBe('rgb(246, 248, 250)');
+  ).toBe('rgb(247, 250, 247)');
   await page.evaluate(() =>
     document.documentElement.style.setProperty('--safe-area-inset-top', '0px'),
   );

@@ -3,7 +3,7 @@ import { join, relative, resolve } from 'node:path';
 import { createHash, createPrivateKey, createPublicKey, sign, verify } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { zipSync } from 'fflate';
-import { releaseSigningPayload } from '../src/update-policy.ts';
+import { releaseSigningPayload, resolveUpdateOrigin } from '../src/update-policy.ts';
 import { loadEnv } from 'vite';
 const root = resolve('dist');
 const version = JSON.parse(readFileSync('package.json', 'utf8')).version;
@@ -42,6 +42,10 @@ const archive = zipSync(files, { level: 6 });
 const directory = join(root, 'updates');
 mkdirSync(directory, { recursive: true });
 writeFileSync(join(directory, `hamiya-${commit}.zip`), archive);
+const env = loadEnv('production', process.cwd(), 'VITE_');
+// A transition bundle may use Cloudflare internally while its signed manifest
+// is still hosted on the original Vercel origin for installed clients.
+const releaseOrigin = resolveUpdateOrigin(process.env.HAMIYA_RELEASE_ORIGIN || env.VITE_HAMIYA_UPDATE_ORIGIN);
 const release = {
   schema: 1,
   appId: 'com.hamiyainvestmentgroup.customer',
@@ -49,13 +53,13 @@ const release = {
   commit,
   minimumNativeVersion: '1.2.3',
   nativeVersion: version,
-  url: `https://hamiyainvestmentgroup.vercel.app/updates/hamiya-${commit}.zip`,
+  url: `${releaseOrigin}/updates/hamiya-${commit}.zip`,
   checksum: createHash('sha256').update(archive).digest('hex'),
   bytes: archive.length,
   releasedAt: new Date().toISOString(),
 };
 const privateKey = process.env.HAMIYA_UPDATE_PRIVATE_KEY;
-const publicKey = loadEnv('production', process.cwd(), 'VITE_').VITE_HAMIYA_UPDATE_PUBLIC_KEY;
+const publicKey = env.VITE_HAMIYA_UPDATE_PUBLIC_KEY;
 if (privateKey) {
   if (!publicKey) throw new Error('Update verification key must be pinned in the build');
   const signer = createPrivateKey(privateKey.replaceAll('\\n', '\n'));

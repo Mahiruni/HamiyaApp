@@ -73,6 +73,7 @@ test('Android updates download, verify and reach system approval without navigat
   const external: string[] = [];
   page.on('popup', (popup) => external.push(popup.url()));
   page.on('download', () => external.push('download'));
+  await page.route('**/updates/latest.json', (route) => route.fulfill({ status: 503, body: '' }));
   const updateRequests: string[] = [];
   page.on('request', (request) => {
     if (request.url().includes('/updates/') || request.url().includes('/api/android'))
@@ -135,7 +136,8 @@ test('Android updates download, verify and reach system approval without navigat
   ]);
   expect(page.url()).toBe(address);
   expect(external).toEqual([]);
-  expect(updateRequests).toEqual([]);
+  // Checking the independent live-update manifest is allowed; downloading an APK or bundle is not.
+  expect(updateRequests.filter((url) => !url.endsWith('/updates/latest.json'))).toEqual([]);
 });
 
 test('update checks recover and Android permission denial offers a retry inside Settings', async ({
