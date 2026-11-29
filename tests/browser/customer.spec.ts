@@ -181,13 +181,13 @@ test('administrator navigation remains separate from the customer dock', async (
   await expect(page.locator('.admin-page')).toBeVisible();
 });
 
-test('logout returns to standalone sign-in; guest dashboard links stay protected', async ({
+test('logout returns to standalone welcome; guest dashboard links stay protected', async ({
   page,
 }) => {
   await setup(page);
   await page.goto('/app#account');
   await page.getByRole('button', { name: 'Sign out', exact: true }).click();
-  await expect(page.locator('.account-auth')).toBeVisible();
+  await expect(page.locator('.hamiya-welcome')).toBeVisible();
   await expect(page.locator('.mobile-nav')).toHaveCount(0);
   await page.goto('/app#catalog');
   await expect(page.locator('.account-auth')).toBeVisible();
@@ -277,6 +277,6 @@ test('sign-in chunk loading retains the branded splash until the entry screen is
   await expect(page.locator('.loading-state')).toHaveCount(0);
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#193b4d');
   releaseChunk!();
-  await expect(page.locator('.account-auth')).toBeVisible();
+  await expect(page.locator('.hamiya-welcome')).toBeVisible();
   await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute('content', '#f6f8fa');
 });
