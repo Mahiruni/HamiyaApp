@@ -895,3 +895,22 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
  .button,.icon-button,.nav-link,.mobile-nav button,.division-card,.product-card {transition:background-color 180ms ease,color 180ms ease,box-shadow 220ms ease,transform 180ms ease;}
  .button:active:enabled,.division-card:active,.product-card:active {transform:scale(.985);}
 }
+
+
+/* Signature detail surfaces: preserve existing keyboard, modal and safe-area rules. */
+.division-emoji {display:block;font-size:21px;line-height:1.2;margin-bottom:7px;letter-spacing:0;}
+.settings-panel-heading > svg {box-sizing:content-box;padding:10px;border-radius:13px;background:#e4f1e9;color:var(--brand);}
+.settings-page .panel,.account-content .panel,.admin-page .panel {border-color:var(--border);border-radius:20px;}
+.settings-page .language-pills button.active,.account-content .profile-editor .steps li.active button {background:#e4f1e9;color:var(--brand);border-color:#91b6a4;}
+.hamiya-auth-entry .auth-submit {background:linear-gradient(110deg,#153e35,#24654e)!important;}
+.hamiya-auth-entry .auth-field-label {color:var(--ink);font-weight:650;}
+.hamiya-auth-entry .auth-field-control:focus-within {border-color:#387361;box-shadow:0 0 0 3px #38736118;}
+.hamiya-welcome-actions .button.primary {background:linear-gradient(110deg,#153e35,#24654e);}
+.cart-totals,.review-box,.location-box {border-radius:16px;border-color:var(--border);}
+.grand-total {font-variant-numeric:tabular-nums;color:var(--brand);}
+.dialog-head .icon-button {border-radius:50%;min-width:44px;min-height:44px;}
+.dialog-body {overscroll-behavior:contain;}
+.admin-tabs button,.category-tabs button {min-height:44px;}
+.admin-page .metric {min-width:0;overflow-wrap:anywhere;}
+@media(max-width:400px){.division-emoji{font-size:17px;margin-bottom:4px;}}
+@media(forced-colors:active){.signature-hero,.division-card{border:1px solid CanvasText;}}
