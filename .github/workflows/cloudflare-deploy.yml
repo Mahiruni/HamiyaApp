@@ -50,5 +50,21 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: node scripts/deploy-cloudflare.mjs
-      - name: Release channel status
-        run: echo "Website deployment only. Signed native releases require the existing signing key, verified R2 upload and legacy transition."
+      - name: Sign Cloudflare live update
+        env:
+          VITE_HAMIYA_UPDATE_ORIGIN: https://hamiya-customer.yenedeen.workers.dev
+          HAMIYA_RELEASE_ORIGIN: https://hamiya-customer.yenedeen.workers.dev
+          VITE_HAMIYA_UPDATE_PUBLIC_KEY: ${{ secrets.VITE_HAMIYA_UPDATE_PUBLIC_KEY }}
+          HAMIYA_UPDATE_PRIVATE_KEY: ${{ secrets.HAMIYA_UPDATE_PRIVATE_KEY }}
+        run: |
+          if [ -z "$VITE_HAMIYA_UPDATE_PUBLIC_KEY" ] || [ -z "$HAMIYA_UPDATE_PRIVATE_KEY" ]; then
+            echo "::error::Existing Hamiya update signing key pair is not configured in GitHub Actions."
+            exit 1
+          fi
+          node scripts/package-updates.mjs
+      - name: Publish signed Cloudflare live update
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          VITE_HAMIYA_UPDATE_PUBLIC_KEY: ${{ secrets.VITE_HAMIYA_UPDATE_PUBLIC_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/publish-cloudflare-update.mjs
